@@ -1,9 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="https://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://juanmacifuentes.es/</loc>
-    <lastmod>2026-06-01</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
+    <loc>https://www.juanmacifuentes.es/</loc>
+    <lastmod>2026-10-09</lastmod>
+    <image:image><image:loc>https://www.juanmacifuentes.es/og-image.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.juanmacifuentes.es/public/retablo-cartel.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.juanmacifuentes.es/public/JuanmaHero.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.juanmacifuentes.es/public/JuanmaBio.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.juanmacifuentes.es/public/El18Entrada.jpeg</image:loc></image:image>
+    <image:image><image:loc>https://www.juanmacifuentes.es/public/El18Leccion.jpeg</image:loc></image:image>
+    <image:image><image:loc>https://www.juanmacifuentes.es/public/Cope.jpeg</image:loc></image:image>
+    <image:image><image:loc>https://www.juanmacifuentes.es/public/JuanmaHamlet.jpeg</image:loc></image:image>
   </url>
 </urlset>

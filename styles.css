@@ -479,6 +479,21 @@ input, textarea, select {
   );
 }
 
+/* En móvil/tablet el degradado horizontal tapa casi toda la foto (poco ancho).
+   Usamos uno vertical: deja ver el rostro arriba y oscurece abajo, donde está
+   el nombre y los botones, para mantener la legibilidad del texto. */
+@media (max-width: 1023px) {
+  .hero-overlay {
+    background: linear-gradient(
+      to bottom,
+      rgba(26,23,20,0.14) 0%,
+      rgba(26,23,20,0.06) 30%,
+      rgba(26,23,20,0.34) 55%,
+      rgba(26,23,20,0.90) 100%
+    );
+  }
+}
+
 .hero-content {
   position: relative;
   z-index: 1;
@@ -2841,3 +2856,419 @@ input, textarea, select {
 /* ===== Failsafe: si main.js no se ejecuta, no dejar pantalla de carga colgada ===== */
 #loading-screen { animation: ls-failsafe 0s linear 4s forwards; }
 @keyframes ls-failsafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+
+
+/* ============================================================
+   RETABLO DE MAESE PEDRO — último trabajo (autor y director)
+   Fondo inspirado en el cartel: papel envejecido, tinta,
+   hilos de marioneta, marco con esquinas y friso de siluetas.
+   ============================================================ */
+.retablo {
+  --rt-paper:    #E7D4A6;
+  --rt-paper-hi: #F3E6C4;
+  --rt-paper-lo: #D4BC85;
+  --rt-ink:      #0E1117;
+  --rt-ink-soft: #3B372F;
+  --rt-ink-mute: #6B6350;
+  --rt-line:     rgba(14,17,23,.22);
+  --rt-hang:     3.5rem;                               /* hilo visible entre el borde y el cartel */
+  --rt-corner:   clamp(60px, 7.5vw, 104px);            /* tamaño del adorno de esquina */
+  --rt-corner-off: 10px;                               /* distancia del adorno al borde */
+  --rt-frame:    calc(var(--rt-corner-off) + var(--rt-corner) * .143); /* el filete pasa por el adorno */
+  position: relative;
+  overflow: hidden;
+  color: var(--rt-ink);
+  padding-bottom: 0;                                   /* el friso cierra la sección */
+  background:
+    radial-gradient(110% 80% at 50% 30%, var(--rt-paper-hi) 0%, transparent 65%),
+    radial-gradient(80% 60% at 50% 100%, rgba(110,80,35,.28) 0%, transparent 65%),
+    linear-gradient(180deg, var(--rt-paper) 0%, #E3CF9E 55%, var(--rt-paper-lo) 100%);
+  border-top: 3px double rgba(14,17,23,.38);
+  border-bottom: 3px double rgba(14,17,23,.38);
+}
+/* El separador genérico (.section + .section::before) se convierte en grano de papel */
+.section.retablo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  top: 0; left: 0; right: 0;
+  height: auto;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: .16;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+/* Hilos de marioneta: dos tramas de líneas finas que se desvanecen hacia abajo */
+.retablo-strings {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, rgba(14,17,23,.20) 0 1px, transparent 1px 74px),
+    repeating-linear-gradient(90deg, rgba(14,17,23,.11) 0 1px, transparent 1px 121px);
+  background-position: 21px 0, 57px 0;
+  -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,.55) 35%, rgba(0,0,0,.18) 70%, transparent 100%);
+          mask-image: linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,.55) 35%, rgba(0,0,0,.18) 70%, transparent 100%);
+}
+/* Filete del cartel: marco fino que pasa por los adornos de las esquinas */
+.retablo-frame {
+  position: absolute;
+  inset: var(--rt-frame);
+  border: 1px solid rgba(14,17,23,.30);
+  pointer-events: none;
+}
+.retablo-corner {
+  position: absolute;
+  top: var(--rt-corner-off);
+  width: var(--rt-corner);
+  height: var(--rt-corner);
+  background: url('public/retablo-esquina.webp') center / contain no-repeat;
+  opacity: .85;
+  pointer-events: none;
+  z-index: 2;
+}
+.retablo-corner--tl { left: var(--rt-corner-off); }
+.retablo-corner--tr { right: var(--rt-corner-off); transform: scaleX(-1); }
+@media (min-width: 1024px) {
+  .retablo-frame { left: calc(var(--nav-sidebar-w) + var(--rt-frame)); }
+  .retablo-corner--tl { left: calc(var(--nav-sidebar-w) + var(--rt-corner-off)); }
+}
+
+.retablo-inner { position: relative; z-index: 1; }
+
+.retablo-grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 370px) 1fr;
+  gap: clamp(2.5rem, 5vw, 5.5rem);
+  align-items: start;
+}
+
+/* ── Cartel colgado ── */
+.retablo-cartel {
+  position: relative;
+  margin: var(--rt-hang) 0 0;
+  transform-origin: 50% calc(-1 * (var(--section-pad) + var(--rt-hang)));
+  animation: rt-sway 8s ease-in-out infinite;
+}
+.retablo-cartel::before,
+.retablo-cartel::after {
+  content: '';
+  position: absolute;
+  top: calc(-1 * (var(--section-pad) + var(--rt-hang)) - 3px);
+  width: 1px;
+  height: calc(var(--section-pad) + var(--rt-hang) + 3px);
+  background: var(--rt-ink);
+  opacity: .55;
+}
+.retablo-cartel::before { left: 22%; }
+.retablo-cartel::after  { right: 22%; }
+.retablo-cartel-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 1px solid rgba(14,17,23,.45);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.45) inset,
+    0 34px 60px -24px rgba(14,17,23,.60),
+    0 8px 18px -10px rgba(14,17,23,.35);
+  background: var(--rt-paper);
+}
+.retablo-cartel-cap {
+  margin-top: .9rem;
+  text-align: center;
+  font-family: var(--font-label);
+  font-size: .64rem;
+  font-weight: 600;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--rt-ink-soft);
+}
+@keyframes rt-sway {
+  0%, 100% { transform: rotate(-1.3deg); }
+  50%      { transform: rotate(-.35deg); }
+}
+
+/* ── Texto (misma voz tipográfica que el resto de la web) ── */
+.retablo-label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .7rem;
+  color: var(--color-acento);
+}
+.retablo-badge {
+  display: inline-block;
+  background: var(--rt-ink);
+  color: var(--rt-paper-hi);
+  padding: .32em .75em .28em;
+  font-size: .62rem;
+  letter-spacing: .24em;
+  line-height: 1;
+}
+.retablo-title {
+  color: var(--rt-ink);
+  margin-bottom: 1rem;
+}
+.retablo-sub {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.05rem, 1.8vw, 1.3rem);
+  line-height: 1.4;
+  color: var(--rt-ink-soft);
+  margin-bottom: 1.5rem;
+  max-width: 36ch;
+}
+.retablo-sub em { font-style: normal; color: var(--color-acento); }
+.retablo-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem 2rem;
+  margin: 0 0 1.6rem;
+  padding: .9rem 0;
+  border-top: 1px solid var(--rt-line);
+  border-bottom: 1px solid var(--rt-line);
+}
+.retablo-meta div { display: flex; flex-direction: column; }
+.retablo-meta dt {
+  font-family: var(--font-label);
+  font-size: .62rem;
+  font-weight: 600;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--rt-ink-mute);
+}
+.retablo-meta dd {
+  font-family: var(--font-body);
+  font-size: .92rem;
+  color: var(--rt-ink);
+}
+.retablo-text p {
+  font-size: clamp(.95rem, 1.4vw, 1.04rem);
+  line-height: 1.8;
+  max-width: 62ch;
+  margin-bottom: 1.1rem;
+  color: var(--rt-ink-soft);
+}
+.retablo-text p:last-child { margin-bottom: 0; }
+.retablo-text em { color: var(--color-acento); font-style: italic; }
+
+.retablo-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .8rem;
+  margin-top: 1.8rem;
+}
+.retablo-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .85rem 1.6rem;
+  min-height: 44px;
+  border: 1px solid var(--rt-ink);
+  color: var(--rt-ink);
+  background: transparent;
+  font-family: var(--font-label);
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  transition: background var(--t-base), color var(--t-base), transform var(--t-base) var(--ease-out);
+}
+.retablo-btn-outline:hover {
+  background: var(--rt-ink);
+  color: var(--rt-paper-hi);
+  transform: translateY(-2px);
+}
+.retablo-btn-outline:active { transform: translateY(0) scale(.98); }
+.retablo-btn-outline small {
+  font-family: var(--font-body);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: .72rem;
+  opacity: .7;
+}
+
+/* ── Galería: etiqueta + tres fotos en fila, proporciones distintas ── */
+.retablo-galeria {
+  display: grid;
+  grid-template-columns: 1.6fr 2fr 4.5fr 4.5fr;
+  gap: clamp(.6rem, 1.4vw, 1rem);
+  align-items: stretch;
+  margin-top: clamp(3rem, 6vw, 5rem);
+}
+.retablo-galeria-label {
+  align-self: end;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  line-height: 1.25;
+  color: var(--rt-ink);
+  padding-bottom: .4rem;
+  border-bottom: 1px solid var(--rt-line);
+}
+.retablo-galeria-label span {
+  display: block;
+  margin-top: .6rem;
+  font-family: var(--font-label);
+  font-style: normal;
+  font-size: .62rem;
+  font-weight: 600;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--rt-ink-mute);
+}
+.retablo-foto {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  cursor: zoom-in;
+  border: 1px solid rgba(14,17,23,.45);
+  background: var(--rt-ink);
+  aspect-ratio: 3 / 2;
+}
+.retablo-foto--v { aspect-ratio: 2 / 3; }
+.retablo-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: sepia(.1) contrast(1.03);
+  transition: transform .7s var(--ease-out), filter .5s;
+}
+.retablo-foto:hover img,
+.retablo-foto:focus-visible img { transform: scale(1.04); filter: sepia(0) contrast(1.05); }
+.retablo-foto figcaption {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 1.8rem .8rem .65rem;
+  background: linear-gradient(180deg, transparent, rgba(14,17,23,.8));
+  color: var(--rt-paper-hi);
+  font-family: var(--font-label);
+  font-size: .64rem;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity .35s, transform .35s var(--ease-out);
+}
+.retablo-foto:hover figcaption,
+.retablo-foto:focus-visible figcaption { opacity: 1; transform: none; }
+.retablo-foto:focus-visible { outline: 2px solid var(--color-acento); outline-offset: 3px; }
+
+/* ── Friso de siluetas (cierra la sección sobre el borde inferior) ── */
+.retablo-friso {
+  position: relative;
+  z-index: 1;
+  height: clamp(150px, 22vw, 300px);
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  background: url('public/retablo-siluetas.webp') center bottom / auto 100% repeat-x;
+  opacity: .9;
+  pointer-events: none;
+}
+
+/* ── Modal de vídeo (reutiliza .video-modal del sitio) ── */
+.retablo-modal-cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem 1.5rem;
+  margin-top: .9rem;
+  font-family: var(--font-label);
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: rgba(245,240,232,.65);
+}
+.retablo-modal-cap a {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  color: rgba(245,240,232,.85);
+  border-bottom: 1px solid rgba(245,240,232,.3);
+  transition: color var(--t-base), border-color var(--t-base);
+}
+.retablo-modal-cap a svg { width: 12px; height: 12px; }
+.retablo-modal-cap a:hover { color: var(--color-oro); border-color: var(--color-oro); }
+
+/* ── Lightbox ── */
+.rt-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s;
+}
+.rt-lightbox.open { opacity: 1; pointer-events: all; }
+.rt-lb-overlay { position: absolute; inset: 0; background: rgba(10,12,16,.94); cursor: pointer; }
+.rt-lb-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .8rem;
+  max-width: 94vw;
+  transform: scale(.96);
+  transition: transform .35s var(--ease-out);
+}
+.rt-lightbox.open .rt-lb-content { transform: scale(1); }
+.rt-lb-img {
+  max-width: 94vw;
+  max-height: 80vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  transition: opacity .3s;
+  box-shadow: 0 30px 80px rgba(0,0,0,.6);
+}
+.rt-lb-cap {
+  font-family: var(--font-label);
+  font-size: .7rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: rgba(245,240,232,.75);
+  text-align: center;
+}
+.rt-lb-btn {
+  position: absolute;
+  z-index: 2;
+  width: 48px; height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(245,240,232,.75);
+  transition: color var(--t-base);
+}
+.rt-lb-btn:hover { color: #fff; }
+.rt-lb-btn svg { width: 26px; height: 26px; }
+.rt-lb-close { top: 1rem; right: 1rem; }
+.rt-lb-prev  { left: .5rem; top: 50%; transform: translateY(-50%); }
+.rt-lb-next  { right: .5rem; top: 50%; transform: translateY(-50%); }
+
+/* ── Responsive ── */
+@media (max-width: 1023px) {
+  .retablo-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+  .retablo-cartel { max-width: 320px; margin: var(--rt-hang) auto 0; }
+  .retablo-galeria { grid-template-columns: 1fr 2fr 4.5fr 4.5fr; }
+}
+@media (max-width: 767px) {
+  /* Tres fotos en fila también en móvil: misma altura, recorte centrado */
+  .retablo-galeria { grid-template-columns: 2fr 3fr 3fr; gap: .5rem; }
+  .retablo-galeria-label { grid-column: 1 / -1; border-bottom: 0; padding-bottom: 0; margin-bottom: .2rem; }
+  .retablo-foto, .retablo-foto--v { aspect-ratio: auto; height: 36vw; }
+  .retablo-foto figcaption { display: none; }
+  .retablo-meta { flex-direction: column; gap: .5rem; }
+  .retablo-ctas .btn-primary,
+  .retablo-ctas .retablo-btn-outline { width: 100%; justify-content: center; }
+  .rt-lb-prev { left: 0; }
+  .rt-lb-next { right: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .retablo-cartel { animation: none; transform: rotate(-.8deg); }
+}

@@ -903,7 +903,7 @@ function trapFocus(container) {
 }
 
 // Apply focus traps when modals open
-['#video-modal', '#lightbox'].forEach((sel) => {
+['#video-modal', '#lightbox', '#retablo-lightbox', '#retablo-modal'].forEach((sel) => {
   const el = qs(sel);
   if (!el) return;
   const observer = new MutationObserver(() => {
@@ -1484,3 +1484,107 @@ document.addEventListener('contextmenu', e => {
 document.addEventListener('dragstart', e => {
   if (e.target.tagName === 'IMG') e.preventDefault();
 });
+
+
+/* ================================================================
+   RETABLO DE MAESE PEDRO — popup de vídeo (YouTube) + lightbox
+   ================================================================ */
+(function initRetabloModal() {
+  const modal    = qs('#retablo-modal');
+  const overlay  = qs('#retablo-modal-overlay');
+  const closeBtn = qs('#retablo-modal-close');
+  const wrap     = qs('#retablo-modal-video');
+  const openBtn  = qs('#retablo-cta-video');
+  if (!modal || !wrap || !openBtn) return;
+
+  function openModal() {
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+
+    if (!wrap.querySelector('iframe')) {
+      const id     = wrap.dataset.yt;
+      const start  = parseInt(wrap.dataset.start || '0', 10);
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1${start > 0 ? `&start=${start}` : ''}`;
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      iframe.setAttribute('allowfullscreen', '');
+      iframe.setAttribute('title', 'Retablo de Maese Pedro — espectáculo completo');
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      wrap.appendChild(iframe);
+    }
+    closeBtn?.focus();
+  }
+
+  function closeModal() {
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    wrap.querySelector('iframe')?.remove();   // detiene el vídeo
+    openBtn.focus();
+  }
+
+  openBtn.addEventListener('click', openModal);
+  overlay?.addEventListener('click', closeModal);
+  closeBtn?.addEventListener('click', closeModal);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+  });
+})();
+
+(function initRetabloLightbox() {
+  const lb    = qs('#retablo-lightbox');
+  const items = qsa('.retablo-foto');
+  if (!lb || !items.length) return;
+
+  const img      = qs('#rt-lb-img');
+  const cap      = qs('#rt-lb-cap');
+  const prevBtn  = qs('#rt-lb-prev');
+  const nextBtn  = qs('#rt-lb-next');
+  const closeBtn = qs('#rt-lb-close');
+  const overlay  = qs('#rt-lb-overlay');
+  let idx = 0;
+  let lastFocus = null;
+
+  function show(i) {
+    idx = (i + items.length) % items.length;
+    const item = items[idx];
+    const src  = qs('img', item);
+    img.style.opacity = '0';
+    img.src = src.currentSrc || src.src;
+    img.alt = src.alt;
+    img.onload = () => { img.style.opacity = '1'; };
+    cap.textContent = qs('figcaption', item)?.textContent || '';
+  }
+  function open(i) {
+    lastFocus = document.activeElement;
+    show(i);
+    lb.classList.add('open');
+    lb.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    closeBtn.focus();
+  }
+  function close() {
+    lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    lastFocus?.focus?.();
+  }
+
+  items.forEach((item, i) => {
+    item.addEventListener('click', () => open(i));
+    item.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(i); }
+    });
+  });
+  prevBtn.addEventListener('click', () => show(idx - 1));
+  nextBtn.addEventListener('click', () => show(idx + 1));
+  closeBtn.addEventListener('click', close);
+  overlay.addEventListener('click', close);
+  document.addEventListener('keydown', (e) => {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape')     close();
+    if (e.key === 'ArrowLeft')  show(idx - 1);
+    if (e.key === 'ArrowRight') show(idx + 1);
+  });
+})();
